@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clarity First - Investment Clarity Platform</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #2563eb;
+            --success: #16a34a;
+            --warning: #f59e0b;
+            --bg-light: #f8fafc;
+            --bg-white: #ffffff;
+            --text-dark: #1e293b;
+            --text-gray: #64748b;
+        }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg-light); color: var(--text-dark); line-height: 1.6; }
+        .container { max-width: 480px; margin: 0 auto; background: var(--bg-white); min-height: 100vh; box-shadow: 0 0 40px rgba(0,0,0,0.05); }
+        .screen { display: none; padding: 32px 24px; min-height: 100vh; animation: fadeIn 0.3s; }
+        .screen.active { display: flex; flex-direction: column; justify-content: center; }
+        .screen.card-view { justify-content: flex-start; padding-bottom: 90px; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        h1 { font-size: 32px; font-weight: 700; margin-bottom: 16px; }
+        h2 { font-size: 24px; font-weight: 700; margin-bottom: 12px; }
+        h3 { font-size: 16px; font-weight: 600; margin-bottom: 12px; }
+        p { font-size: 15px; color: var(--text-gray); margin-bottom: 12px; }
+        .text-sm { font-size: 13px; color: #94a3b8; }
+        button { border: none; padding: 14px 16px; border-radius: 8px; font-size: 15px; font-weight: 500; cursor: pointer; transition: all 0.2s; width: 100%; margin-top: 16px; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: #1d4ed8; }
+        .btn-secondary { background: var(--bg-white); color: var(--text-dark); border: 2px solid #e2e8f0; margin-top: 12px; }
+        .btn-secondary:hover { background: #f1f5f9; }
+        .btn-small { background: var(--bg-white); border: 1px solid #e2e8f0; padding: 12px; font-size: 15px; margin-top: 8px; text-align: left; width: 100%; }
+        .btn-small:hover { background: #f1f5f9; }
+        .card { background: var(--bg-white); border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+        .card.highlight { border: 2px solid #dbeafe; background: #f0f9ff; }
+        .card.success { background: #dcfce7; border-left: 4px solid var(--success); }
+        .card.warning { background: #fef3c7; border-left: 4px solid var(--warning); }
+        .badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 6px 10px; border-radius: 4px; }
+        .badge-strong { background: #dbeafe; color: #0369a1; }
+        .badge-moderate { background: #fed7aa; color: #92400e; }
+        input, textarea, select { width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; margin-top: 8px; }
+        input:focus, textarea:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+        label { display: block; font-size: 13px; font-weight: 600; margin-top: 16px; }
+        textarea { resize: vertical; min-height: 100px; }
+        .option { border: 2px solid #e2e8f0; padding: 12px; border-radius: 8px; margin-bottom: 8px; cursor: pointer; }
+        .option:hover { border-color: var(--primary); background: #f0f9ff; }
+        .nav-bottom { display: grid; grid-template-columns: repeat(5,1fr); gap: 8px; padding: 12px; border-top: 1px solid #e2e8f0; background: var(--bg-white); position: fixed; bottom: 0; left: 0; right: 0; max-width: 480px; margin: 0 auto; z-index: 100; }
+        .nav-item { text-align: center; padding: 8px; font-size: 11px; color: #94a3b8; cursor: pointer; background: none; border: none; font-family: inherit; }
+        .nav-item.active { color: var(--primary); font-weight: 600; }
+        .progress-bar { display: flex; gap: 4px; margin-bottom: 24px; }
+        .progress-bar div { flex: 1; height: 3px; background: #e2e8f0; }
+        .progress-bar div.active { background: var(--primary); }
+        .flex { display: flex; }
+        .flex-between { display: flex; justify-content: space-between; align-items: center; }
+        .flex-between-top { display: flex; justify-content: space-between; align-items: flex-start; }
+        .gap-4 { gap: 16px; }
+        .gap-2 { gap: 8px; }
+        .metric-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #e2e8f0; }
+        .metric-row:last-child { border-bottom: none; }
+        .metric-value { font-size: 18px; font-weight: 700; color: var(--primary); }
+        .chip { display: inline-block; background: #dbeafe; color: #0369a1; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 500; margin-bottom: 12px; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+        .header { padding: 16px 24px; background: var(--bg-white); border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; z-index: 50; }
+        .header-back { color: var(--primary); background: none; border: none; cursor: pointer; font-size: 14px; font-weight: 500; margin-bottom: 8px; }
+        .header h2 { margin-bottom: 0; }
+        .space-y-3 > * + * { margin-top: 12px; }
+        .space-y-4 > * + * { margin-top: 16px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- SPLASH -->
+        <div class="screen active" id="splash">
+            <div style="text-align:center">
+                <div style="width:64px;height:64px;background:var(--primary);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 32px;font-size:32px;color:#fff">⚡</div>
+                <h1>Clarity First</h1>
+                <p>You want to invest. But it feels confusing.</p>
+                <p class="text-sm" style="margin-top:16px">It's not a knowledge problem. It's a clarity problem.</p>
+                <button class="btn-primary" onclick="goToScreen('promise')">That's exactly how I feel →</button>
+            </div>
+        </div>
+
+        <!-- PROMISE -->
+        <div class="screen" id="promise">
+            <h1>Clarity First helps you understand what you're seeing — before you act.</h1>
+            <div class="space-y-4" style="margin-top:32px">
+                <div class="flex gap-4">
+                    <div style="width:4px;background:var(--primary);flex-shrink:0"></div>
+                    <div><h3 style="margin-bottom:4px">Not courses.</h3><p class="text-sm">Not tips. Not predictions.</p></div>
+                </div>
+                <div class="flex gap-4">
+                    <div style="width:4px;background:var(--primary);flex-shrink:0"></div>
+                    <div><h3 style="margin-bottom:4px">Structured interpretation.</h3><p class="text-sm">Of what markets actually mean.</p></div>
+                </div>
+                <div class="flex gap-4">
+                    <div style="width:4px;background:var(--primary);flex-shrink:0"></div>
+                    <div><h3 style="margin-bottom:4px">Decide with confidence.</h3><p class="text-sm">Not fear.</p></div>
+                </div>
+            </div>
+            <button class="btn-primary" onclick="goToScreen('independence')">Show me how →</button>
+        </div>
+
+        <!-- INDEPENDENCE -->
+        <div class="screen" id="independence">
+            <h1>Stop asking others what to do.</h1>
+            <p style="margin-top:24px">You'll decide. We ensure understanding.</p>
+            <button class="btn-primary" onclick="goToScreen('example')">See example →</button>
+            <button class="btn-secondary" onclick="goToScreen('q1')">Skip</button>
+        </div>
+
+        <!-- EXAMPLE -->
+        <div class="screen card-view" id="example">
+            <div class="header"><button class="header-back" onclick="goToScreen('independence')">← Back</button></div>
+            <h2>Meet Priya</h2>
+            <p>Design student, 21. Wants to invest ₹5,000 in Tata Motors.</p>
+            <div class="card highlight" style="margin-top:20px">
+                <h3>What she saw:</h3>
+                <div class="metric-row"><span>Op. Health</span><span class="badge badge-moderate">Moderate</span></div>
+                <div class="metric-row"><span>Risk</span><span class="badge badge-moderate">Medium</span></div>
+                <div class="metric-row"><span>Signal</span><span class="badge badge-moderate">Moderate</span></div>
+            </div>
+            <div class="card success"><p style="color:#166534;font-weight:500;margin:0">"She needed to know what numbers meant for HER decision."</p></div>
+            <div class="card"><h3>What it meant:</h3><p>"Tata is operationally improving but debt is significant. Patient investors suited."</p></div>
+            <button class="btn-primary" onclick="goToScreen('q1')">Build your starting point →</button>
+        </div>
+
+        <!-- Q1 -->
+        <div class="screen card-view" id="q1">
+            <div class="header"><div class="progress-bar"><div class="active"></div><div></div><div></div><div></div></div><h2>What have you heard about investing?</h2></div>
+            <div class="space-y-3" style="margin-top:20px">
+                <div class="option" onclick="goToScreen('q2')">Stocks make you rich or lose everything</div>
+                <div class="option" onclick="goToScreen('q2')">Mutual funds safer for beginners</div>
+                <div class="option" onclick="goToScreen('q2')">Need lots of money</div>
+                <div class="option" onclick="goToScreen('q2')">Not much — starting from zero</div>
+            </div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="screen card-view" id="q2" style="display:none">
+            <div class="header"><div class="progress-bar"><div class="active"></div><div class="active"></div><div></div><div></div></div><h2>What confuses you most?</h2></div>
+            <div class="space-y-3" style="margin-top:20px">
+                <div class="option" onclick="goToScreen('q3')">How to pick stocks</div>
+                <div class="option" onclick="goToScreen('q3')">Right time to invest</div>
+                <div class="option" onclick="goToScreen('q3')">How much risk</div>
+                <div class="option" onclick="goToScreen('q3')">All of it</div>
+            </div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="screen card-view" id="q3" style="display:none">
+            <div class="header"><div class="progress-bar"><div class="active"></div><div class="active"></div><div class="active"></div><div></div></div><h2>Where are you?</h2></div>
+            <div class="space-y-3" style="margin-top:20px">
+                <div class="option" onclick="goToScreen('q4')">Money ready, invest soon</div>
+                <div class="option" onclick="goToScreen('q4')">Learn first</div>
+                <div class="option" onclick="goToScreen('q4')">Understand markets</div>
+            </div>
+        </div>
+
+        <!-- Q4 -->
+        <div class="screen card-view" id="q4" style="display:none">
+            <div class="header"><div class="progress-bar"><div class="active"></div><div class="active"></div><div class="active"></div><div class="active"></div></div><h2>If dropped 15%, how feel?</h2></div>
+            <div class="space-y-3" style="margin-top:20px">
+                <div class="option" onclick="goToScreen('start')">Very uncomfortable</div>
+                <div class="option" onclick="goToScreen('start')">Nervous but wait</div>
+                <div class="option" onclick="goToScreen('start')">Fine — long term</div>
+                <div class="option" onclick="goToScreen('start')">Not sure</div>
+            </div>
+        </div>
+
+        <!-- START -->
+        <div class="screen card-view" id="start">
+            <div class="header"><h2>Your Starting Point</h2></div>
+            <div class="card highlight" style="margin-top:20px;text-align:center">
+                <div class="chip">Personalized for you</div>
+                <p>Starting fresh, lower risk. Guided discovery + mutual funds.</p>
+            </div>
+            <div class="card">
+                <h3>We'll help with:</h3>
+                <div style="margin-top:12px">
+                    <p>✓ Exploring companies</p>
+                    <p>✓ Understanding metrics</p>
+                    <p>✓ Paper trading</p>
+                </div>
+            </div>
+            <button class="btn-primary" onclick="goToScreen('home')">Take me inside →</button>
+        </div>
+
+        <!-- HOME -->
+        <div class="screen card-view" id="home">
+            <h2>Good morning, Investor</h2>
+            <p class="text-sm">Here's what matters today</p>
+            <div class="card warning" style="margin-top:20px">
+                <h3 style="color:#92400e;margin-bottom:8px">Today's Macro Pulse</h3>
+                <p style="color:#92400e;margin:0">RBI steady rates. No action needed.</p>
+            </div>
+            <h3 style="margin-top:24px">Your Watchlist</h3>
+            <div id="watch" class="card" style="text-align:center"><p class="text-sm">Add stocks</p></div>
+            <h3 style="margin-top:24px">Actions</h3>
+            <button class="btn-small" onclick="goToScreen('disc')">📊 Explore</button>
+            <button class="btn-small" onclick="goToScreen('trade')">📈 Trade</button>
+            <button class="btn-small" onclick="goToScreen('news')">📰 News</button>
+            <button class="btn-small" onclick="goToScreen('prof')">👤 Profile</button>
+        </div>
+
+        <!-- DISCOVERY -->
+        <div class="screen card-view" id="disc">
+            <div class="header"><button class="header-back" onclick="goToScreen('home')">← Back</button><h2>What interests you?</h2></div>
+            <h3 style="margin-top:20px;font-size:12px;color:#94a3b8">Companies You Use</h3>
+            <div class="grid-2">
+                <button class="btn-small" style="padding:16px;text-align:center" onclick="stock('T')">Tata Motors</button>
+                <button class="btn-small" style="padding:16px;text-align:center" onclick="stock('H')">HDFC Bank</button>
+                <button class="btn-small" style="padding:16px;text-align:center" onclick="stock('A')">Asian Paints</button>
+                <button class="btn-small" style="padding:16px;text-align:center">+12</button>
+            </div>
+            <h3 style="margin-top:24px;font-size:12px;color:#94a3b8">By Risk</h3>
+            <button class="btn-small">🟢 Stable</button>
+            <button class="btn-small">🟡 Volatile</button>
+            <button class="btn-small">🔵 Mixed</button>
+        </div>
+
+        <!-- STOCK -->
+        <div class="screen card-view" id="sto">
+            <div class="header"><button class="header-back" onclick="goToScreen('disc')">← Back</button></div>
+            <h2 id="sn"></h2>
+            <p id="sd" class="text-sm"></p>
+            <div class="card" style="margin-top:20px">
+                <div class="flex-between"><span class="text-sm">Price</span><span id="sc" class="text-sm" style="color:var(--success);font-weight:600"></span></div>
+                <div style="font-size:32px;font-weight:700;margin-top:4px" id="sp"></div>
+            </div>
+            <h3 style="margin-top:20px">Key Signals</h3>
+            <div id="sig" style="margin-top:12px"></div>
+            <div style="display:flex;gap:8px;margin-top:20px">
+                <button class="btn-secondary" style="flex:1" onclick="addW()">Watch</button>
+                <button class="btn-primary" style="flex:1;margin:0" onclick="goToScreen('det')">Details</button>
+            </div>
+        </div>
+
+        <!-- DETAIL -->
+        <div class="screen card-view" id="det">
+            <div class="header"><button class="header-back" onclick="goToScreen('sto')">← Back</button><h2>Deep View</h2></div>
+            <div class="card" style="margin-top:20px"><h3>Metrics</h3><div id="met" style="margin-top:12px"></div></div>
+            <div class="card"><h3>Watch</h3><div id="wp" style="margin-top:12px"></div></div>
+            <button class="btn-primary" onclick="goToScreen('trade')">Paper Trade</button>
+        </div>
+
+        <!-- TRADE -->
+        <div class="screen card-view" id="trade">
+            <div class="header"><button class="header-back" onclick="goToScreen('home')">← Back</button><h2>Paper Trading</h2></div>
+            <div class="card" style="margin-top:20px;text-align:center"><p class="text-sm">No trades yet</p><button class="btn-small" style="margin-top:12px" onclick="goToScreen('form')">Start</button></div>
+        </div>
+
+        <!-- FORM -->
+        <div class="screen card-view" id="form">
+            <div class="header"><button class="header-back" onclick="goToScreen('trade')">← Back</button><h2>Start Trade</h2></div>
+            <label>Stock</label><select><option>TATA</option><option>HDFC</option><option>ASIAN</option></select>
+            <label>Amount</label><input type="number" value="5000">
+            <label>Horizon</label><div style="margin-top:8px"><div class="option">Short</div><div class="option">Medium</div><div class="option" style="border-color:var(--primary);background:#f0f9ff">Long</div></div>
+            <label>Why enter?</label><textarea placeholder="Your thesis..."></textarea>
+            <button class="btn-primary" onclick="alert('Trade started!');goToScreen('home')">Start</button>
+        </div>
+
+        <!-- NEWS -->
+        <div class="screen card-view" id="news">
+            <div class="header"><button class="header-back" onclick="goToScreen('home')">← Back</button><h2>News & Macro</h2></div>
+            <div class="card warning" style="margin-top:20px">
+                <div class="flex-between-top"><h3>RBI holds rates</h3><span class="badge badge-moderate">Medium</span></div>
+                <p class="text-sm" style="margin-top:8px">Banks, Finance</p>
+                <p style="margin-top:12px">Stability. No action if long-term.</p>
+            </div>
+            <div class="card warning">
+                <div class="flex-between-top"><h3>Crude falls</h3><span class="badge" style="background:#fecaca;color:#7f1d1d">High</span></div>
+                <p class="text-sm" style="margin-top:8px">Aviation, Transport, Paints</p>
+                <p style="margin-top:12px">Positive for logistics.</p>
+            </div>
+        </div>
+
+        <!-- PROFILE -->
+        <div class="screen card-view" id="prof">
+            <div class="header"><button class="header-back" onclick="goToScreen('home')">← Back</button><h2>Profile</h2></div>
+            <div class="card" style="margin-top:20px">
+                <div class="metric-row"><span>Stocks</span><span class="metric-value">3</span></div>
+                <div class="metric-row"><span>Watchlist</span><span class="metric-value" id="wc">0</span></div>
+            </div>
+            <div class="card success"><h3 style="color:#166534">Strength</h3><p style="color:#166534;margin:0">Good at stable companies. Solid analysis.</p></div>
+            <button class="btn-secondary" onclick="location.reload()">Reset</button>
+        </div>
+
+        <!-- NAV -->
+        <div class="nav-bottom">
+            <button class="nav-item active" onclick="goHome()">🏠 Home</button>
+            <button class="nav-item" onclick="goToScreen('disc')">🔍 Search</button>
+            <button class="nav-item" onclick="upW()">👁️ Watch</button>
+            <button class="nav-item" onclick="goToScreen('trade')">📈 Trade</button>
+            <button class="nav-item" onclick="goToScreen('prof')">👤 Profile</button>
+        </div>
+    </div>
+
+    <script>
+        let w=[],cs=null;const s={'T':{n:'TATA MOTORS',d:"Largest auto",p:945,c:-2.3,o:'Moderate',om:'Growing sales, EV pressure',r:'Medium',rm:'Debt significant',si:'Moderate',sm:'Patient investors',pe:8.2,de:1.8,ro:12.5,wp:['Q4 results','EV trends']},'H':{n:'HDFC BANK',d:"Leading bank",p:1952,c:1.8,o:'Strong',om:'Loan growth solid',r:'Low',rm:'Well-capitalized',si:'High',sm:'Ideal for beginners',pe:22.5,de:0.15,ro:18.2,wp:['Interest rates','Credit growth']},'A':{n:'ASIAN PAINTS',d:"Largest paint",p:3345,c:3.1,o:'Strong',om:'Market leader',r:'Low',rm:'Minimal debt',si:'High',sm:'Premium company',pe:58.3,de:0.05,ro:22.1,wp:['Raw costs','Volume growth']}};
+        function goToScreen(id){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active')}
+        function stock(c){cs=c;let st=s[c];document.getElementById('sn').textContent=st.n;document.getElementById('sd').textContent=st.d;document.getElementById('sp').textContent='₹'+st.p.toLocaleString();document.getElementById('sc').textContent=(st.c>=0?'+':'')+st.c+'%';document.getElementById('sig').innerHTML=`<div class="card"><div class="flex-between"><span>Op.</span><span class="badge ${st.o==='Strong'?'badge-strong':'badge-moderate'}">${st.o}</span></div><p class="text-sm" style="margin-top:8px">${st.om}</p></div><div class="card"><div class="flex-between"><span>Risk</span><span class="badge ${st.r==='Low'?'badge-strong':'badge-moderate'}">${st.r}</span></div><p class="text-sm" style="margin-top:8px">${st.rm}</p></div><div class="card"><div class="flex-between"><span>Signal</span><span class="badge ${st.si==='High'?'badge-strong':'badge-moderate'}">${st.si}</span></div><p class="text-sm" style="margin-top:8px">${st.sm}</p></div>`;document.getElementById('met').innerHTML=`<div class="metric-row"><div><p style="margin:0">P/E</p><p class="text-sm">${st.pe}x</p></div><span class="metric-value">${st.pe}</span></div><div class="metric-row"><div><p style="margin:0">D/E</p><p class="text-sm">Rate risk</p></div><span class="metric-value">${st.de}</span></div><div class="metric-row"><div><p style="margin:0">ROE</p><p class="text-sm">Efficiency</p></div><span class="metric-value">${st.ro}%</span></div>`;document.getElementById('wp').innerHTML=st.wp.map(x=>`<div class="flex gap-2"><span>⚠️</span><p style="margin:0">${x}</p></div>`).join('');goToScreen('sto')}
+        function addW(){if(!w.includes(cs)){w.push(cs);upW();alert('Added!')}}
+        function upW(){document.getElementById('wc').textContent=w.length;document.getElementById('watch').innerHTML=w.length===0?'<p class="text-sm">Add stocks</p>':w.map(i=>`<div class="card"><p style="margin:0;font-weight:500">${s[i].n}</p></div>`).join('')}
+        function goHome(){goToScreen('home');upW()}
+    </script>
+</body>
+</html>
